@@ -1,0 +1,129 @@
+{
+  "name": "BondTransaction",
+  "type": "object",
+  "description": "Ledger for USDC-based yield instruments and bond cycles on Stellar Mainnet (September 2015).",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Internal ID",
+      "description": "Unique primary key for the transaction record."
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "title": "User Email"
+    },
+    "wallet_address": {
+      "type": "string",
+      "title": "Wallet Address",
+      "description": "The G-address used for the transaction."
+    },
+    "transaction_type": {
+      "type": "string",
+      "title": "Transaction Type",
+      "enum": [
+        "purchase",
+        "claim_principal",
+        "claim_yield",
+        "early_redemption"
+      ]
+    },
+    "amount_usdc": {
+      "type": "number",
+      "title": "Amount (USDC)",
+      "description": "The numerical amount of USDC involved in the event."
+    },
+    "asset_issuer": {
+      "type": "string",
+      "title": "Asset Issuer",
+      "default": "GA5ZSEJYB37JRC5JC3IBV56BBYAAHSSYV3GZ7X75YUZ7P7YIUKKREB6I",
+      "description": "Stellar address for Circle/USDC to ensure mainnet authenticity."
+    },
+    "term_days": {
+      "type": "number",
+      "title": "Term (days)",
+      "description": "The duration of the bond lock-up period."
+    },
+    "apy": {
+      "type": "number",
+      "title": "APY (%)",
+      "description": "The annual percentage yield agreed upon at the time of purchase."
+    },
+    "maturity_date": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Maturity Date",
+      "description": "The ISO timestamp when principal and yield become claimable."
+    },
+    "tx_hash": {
+      "type": "string",
+      "title": "Stellar Transaction Hash",
+      "description": "The unique hash on the Stellar ledger (September 2015 passphrase)."
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "pending",
+        "confirmed",
+        "failed",
+        "matured",
+        "claimed"
+      ],
+      "default": "pending"
+    },
+    "confirmed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Confirmed At"
+    },
+    "metadata": {
+      "type": "object",
+      "title": "Metadata (JSON)",
+      "description": "Additional data such as memo text, ledger sequence, or CVT bonus calculations."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+    }
+  },
+  "required": [
+    "user_email",
+    "wallet_address",
+    "transaction_type",
+    "amount_usdc",
+    "asset_issuer"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "authenticated"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      },
+      "description": "Users cannot modify transaction history. Admin only for status overrides (e.g., manual confirmation)."
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

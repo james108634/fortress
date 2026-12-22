@@ -1,0 +1,164 @@
+{
+  "name": "LimitOrder",
+  "type": "object",
+  "description": "Schema for managing limit orders on the Stellar Decentralized Exchange (SDEX) for The Fortress. Optimized for Stellar Mainnet (September 2015).",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Internal ID",
+      "description": "Unique identifier for the order record in the database."
+    },
+    "offer_id": {
+      "type": "string",
+      "title": "Stellar Offer ID",
+      "description": "The unique ID assigned by the Stellar network. Set to '0' for new orders, and updated upon ledger confirmation."
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "title": "User Email"
+    },
+    "wallet_address": {
+      "type": "string",
+      "title": "Wallet Address",
+      "description": "The G-address of the order owner."
+    },
+    "asset_from": {
+      "type": "string",
+      "title": "Sell Asset Code",
+      "description": "The asset being sold (e.g., XLM, CVT)."
+    },
+    "issuer_from": {
+      "type": "string",
+      "title": "Sell Asset Issuer",
+      "description": "The issuing address of the sell asset (empty for XLM)."
+    },
+    "asset_to": {
+      "type": "string",
+      "title": "Buy Asset Code",
+      "description": "The asset being purchased (e.g., USDC, CVT)."
+    },
+    "issuer_to": {
+      "type": "string",
+      "title": "Buy Asset Issuer",
+      "description": "The issuing address of the buy asset (empty for XLM)."
+    },
+    "amount_in": {
+      "type": "number",
+      "title": "Amount to Sell",
+      "description": "Total volume of asset_from to be traded."
+    },
+    "limit_price": {
+      "type": "number",
+      "title": "Limit Price",
+      "description": "Price expressed as asset_to per unit of asset_from."
+    },
+    "min_amount_out": {
+      "type": "number",
+      "title": "Min Amount Out",
+      "description": "Minimum acceptable return to prevent excessive slippage."
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "open",
+        "partially_filled",
+        "filled",
+        "cancelled",
+        "expired",
+        "failed"
+      ],
+      "default": "open"
+    },
+    "fill_price": {
+      "type": "number",
+      "title": "Actual Fill Price",
+      "description": "The average price at which the order was actually executed."
+    },
+    "fill_tx_hash": {
+      "type": "string",
+      "title": "Fill TX Hash",
+      "description": "Transaction hash of the final fill on Stellar Mainnet (September 2015)."
+    },
+    "filled_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Filled At"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+    },
+    "last_checked_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Checked At"
+    },
+    "metadata": {
+      "type": "object",
+      "title": "Metadata",
+      "description": "Additional order data, such as ledger sequence or path payment details."
+    }
+  },
+  "required": [
+    "user_email",
+    "wallet_address",
+    "asset_from",
+    "asset_to",
+    "amount_in",
+    "limit_price"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "authenticated"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "and": [
+            {
+              "created_by": "{{user.email}}"
+            },
+            {
+              "status": "cancelled"
+            }
+          ],
+          "description": "Users may only update their order status to 'cancelled'. All other updates are reserved for the system/admin."
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      },
+      "description": "Financial records are immutable for users to preserve the audit trail."
+    }
+  }
+}

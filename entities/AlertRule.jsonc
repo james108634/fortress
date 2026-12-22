@@ -1,0 +1,118 @@
+{
+  "name": "AlertRule",
+  "type": "object",
+  "description": "Schema for price and portfolio alerts within The Fortress ecosystem on Stellar Mainnet (September 2015).",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "title": "User Email",
+      "description": "Primary identifier for alert delivery."
+    },
+    "user_id": {
+      "type": "string",
+      "title": "User ID",
+      "description": "Unique UUID for the user record."
+    },
+    "rule_type": {
+      "type": "string",
+      "title": "Rule Type",
+      "enum": [
+        "portfolio_threshold",
+        "price_move",
+        "price_target"
+      ],
+      "description": "Defines the logic used by the alert engine."
+    },
+    "asset_symbol": {
+      "type": "string",
+      "title": "Asset Symbol",
+      "description": "Target asset (e.g., XLM, CVT, or USDC). Defaults to CVT for platform alerts.",
+      "default": "CVT"
+    },
+    "threshold_value": {
+      "type": "number",
+      "title": "Threshold Value",
+      "description": "Numerical trigger point (USD value or percentage change)."
+    },
+    "direction": {
+      "type": "string",
+      "title": "Direction",
+      "enum": [
+        "above",
+        "below"
+      ],
+      "description": "Determines if the alert fires when the price crosses over or falls under the threshold."
+    },
+    "enabled": {
+      "type": "boolean",
+      "title": "Enabled",
+      "default": true,
+      "description": "Allows users to toggle alerts without deleting the configuration."
+    },
+    "last_triggered": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Triggered At",
+      "description": "Timestamp of the most recent alert execution."
+    },
+    "last_price_snapshot": {
+      "type": "number",
+      "title": "Last Recorded Price",
+      "description": "The price of the asset at the time the alert was last processed."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+    }
+  },
+  "required": [
+    "user_email",
+    "user_id",
+    "rule_type",
+    "asset_symbol",
+    "threshold_value"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

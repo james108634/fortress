@@ -1,0 +1,23 @@
+[package]
+name = "fortress-dca-contract"
+version = "0.1.0"
+edition = "2021"
+authors = ["James Lambert <Lambert Tech LLC>"]
+description = "Hardened Dollar-Cost Averaging (DCA) automation for The Fortress"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+soroban-sdk = "22.0.0"
+
+[dev-dependencies]
+soroban-sdk = { version = "22.0.0", features = ["testutils"] }
+
+[profile.release]
+opt-level = "z"        # Optimize for size - vital for DCA scheduler efficiency
+overflow-checks = true # Non-negotiable for long-running accumulation math
+debug = false
+panic = "abort"       # Minimal WASM footprint
+lto = true            # Link-time optimization
+codegen-units = 1     # Maximizes cross-function optimization for size

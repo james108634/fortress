@@ -1,0 +1,140 @@
+{
+  "name": "Document",
+  "type": "object",
+  "description": "Secure document storage and KYC tracking for The Fortress on Stellar Mainnet (September 2015).",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Document ID"
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "title": "User Email"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "User ID"
+    },
+    "file_url": {
+      "type": "string",
+      "format": "uri",
+      "title": "Secure File URL",
+      "description": "Path to the document in secure storage (e.g., S3/Supabase Storage)."
+    },
+    "file_name": {
+      "type": "string",
+      "title": "File Name"
+    },
+    "file_size": {
+      "type": "number",
+      "title": "File Size (bytes)"
+    },
+    "mime_type": {
+      "type": "string",
+      "title": "MIME Type",
+      "description": "The file format (e.g., application/pdf, image/jpeg)."
+    },
+    "checksum_sha256": {
+      "type": "string",
+      "title": "SHA-256 Checksum",
+      "description": "Unique hash of the file content for integrity verification."
+    },
+    "category": {
+      "type": "string",
+      "title": "Category",
+      "enum": [
+        "kyc_identity",
+        "kyc_address",
+        "tax_form",
+        "residency",
+        "corporate_resolution",
+        "other"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "title": "Review Status",
+      "enum": [
+        "pending",
+        "under_review",
+        "approved",
+        "rejected",
+        "expired"
+      ],
+      "default": "pending"
+    },
+    "reviewer_email": {
+      "type": "string",
+      "format": "email",
+      "title": "Reviewer Email"
+    },
+    "reviewer_note": {
+      "type": "string",
+      "title": "Reviewer Note",
+      "description": "Internal notes regarding rejection or verification details."
+    },
+    "expiry_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Document Expiry Date",
+      "description": "When the document (e.g., Passport) expires."
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Reviewed At"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Uploaded At"
+    },
+    "metadata": {
+      "type": "object",
+      "title": "Metadata",
+      "description": "Additional data like ID numbers or issuing country."
+    }
+  },
+  "required": [
+    "user_email",
+    "user_id",
+    "file_url",
+    "file_name",
+    "category",
+    "checksum_sha256"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "authenticated"
+      },
+      "description": "Users must be able to upload their own compliance documents."
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      },
+      "description": "Only admins can change the status or notes on a compliance document."
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      },
+      "description": "Documents are immutable for users to ensure a permanent audit trail."
+    }
+  }
+}

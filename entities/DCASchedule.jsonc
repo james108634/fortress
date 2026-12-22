@@ -1,0 +1,156 @@
+{
+  "name": "DCASchedule",
+  "type": "object",
+  "description": "Automated Dollar Cost Averaging (DCA) configurations for assets on Stellar Mainnet (September 2015).",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Internal ID",
+      "description": "Unique identifier for the DCA schedule."
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "title": "User Email"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "User ID"
+    },
+    "asset_code": {
+      "type": "string",
+      "title": "Target Asset Code",
+      "description": "Asset to be purchased (e.g., CVT, XLM). Defaults to CVT.",
+      "default": "CVT"
+    },
+    "asset_issuer": {
+      "type": "string",
+      "title": "Asset Issuer",
+      "description": "The Stellar address of the asset issuer (blank for XLM)."
+    },
+    "usdc_amount": {
+      "type": "number",
+      "title": "USDC Amount Per Purchase",
+      "description": "The amount of USDC to spend per execution interval."
+    },
+    "slippage_tolerance": {
+      "type": "number",
+      "title": "Slippage Tolerance (%)",
+      "default": 1.0,
+      "description": "Maximum allowed price impact for the DEX swap."
+    },
+    "frequency": {
+      "type": "string",
+      "title": "Frequency",
+      "enum": [
+        "daily",
+        "weekly",
+        "bi-weekly",
+        "monthly"
+      ],
+      "default": "weekly"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "active",
+        "paused",
+        "completed",
+        "failed_insufficient_funds"
+      ],
+      "default": "active"
+    },
+    "next_run_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Next Run At"
+    },
+    "last_run_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Run At"
+    },
+    "total_spent_usdc": {
+      "type": "number",
+      "title": "Total USDC Spent",
+      "default": 0
+    },
+    "total_purchased": {
+      "type": "number",
+      "title": "Total Asset Purchased",
+      "default": 0
+    },
+    "run_count": {
+      "type": "number",
+      "title": "Times Executed",
+      "default": 0
+    },
+    "wallet_address": {
+      "type": "string",
+      "title": "Stellar Wallet Address",
+      "description": "The G-address where purchased assets will be sent."
+    },
+    "last_tx_hash": {
+      "type": "string",
+      "title": "Last TX Hash",
+      "description": "The Stellar transaction hash for the most recent successful purchase."
+    },
+    "last_error": {
+      "type": "string",
+      "title": "Last Error",
+      "description": "Stores the error message if the last execution failed (e.g., 'op_low_reserve')."
+    },
+    "metadata": {
+      "type": "object",
+      "title": "Metadata",
+      "description": "Additional configuration such as specific PathPayment strict-send parameters."
+    }
+  },
+  "required": [
+    "user_email",
+    "user_id",
+    "asset_code",
+    "usdc_amount",
+    "frequency",
+    "wallet_address"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ],
+      "description": "Users can update their own status (e.g., pause/resume) or slippage, but admins retain full control over all schedules."
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

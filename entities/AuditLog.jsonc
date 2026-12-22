@@ -1,0 +1,120 @@
+{
+  "name": "AuditLog",
+  "type": "object",
+  "description": "Comprehensive immutable activity log for The Fortress. Optimized for Stellar Mainnet compliance and security auditing.",
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Event Timestamp",
+      "description": "High-precision ISO 8601 timestamp of when the event occurred."
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "title": "User Email"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "User ID",
+      "description": "Internal UUID for the user."
+    },
+    "event_type": {
+      "type": "string",
+      "title": "Event Type",
+      "enum": [
+        "page_view",
+        "navigation",
+        "transaction_attempt",
+        "stellar_transaction",
+        "wallet_connect",
+        "api_call",
+        "auth_event",
+        "error",
+        "suspicious",
+        "compliance_event",
+        "admin_action"
+      ]
+    },
+    "page": {
+      "type": "string",
+      "title": "Page / Route"
+    },
+    "action": {
+      "type": "string",
+      "title": "Action",
+      "description": "Specific action performed (e.g., 'CVT_STAKE_START', 'USER_LOGIN')."
+    },
+    "metadata": {
+      "type": "object",
+      "title": "Metadata (JSON)",
+      "description": "Structured data regarding the event. Use for Stellar transaction hashes, error stacks, or compliance data."
+    },
+    "ip_address": {
+      "type": "string",
+      "title": "IP Address",
+      "description": "The IPv4 or IPv6 address of the actor."
+    },
+    "user_agent": {
+      "type": "string",
+      "title": "User Agent",
+      "description": "Browser or device identifier."
+    },
+    "session_id": {
+      "type": "string",
+      "title": "Session ID"
+    },
+    "severity": {
+      "type": "string",
+      "title": "Severity",
+      "enum": [
+        "info",
+        "warning",
+        "critical",
+        "security_alert"
+      ],
+      "default": "info"
+    },
+    "flagged": {
+      "type": "boolean",
+      "title": "Flagged",
+      "default": false
+    },
+    "flag_reason": {
+      "type": "string",
+      "title": "Flag Reason"
+    }
+  },
+  "required": [
+    "timestamp",
+    "event_type",
+    "action",
+    "user_email"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "authenticated"
+      },
+      "description": "Allows any authenticated session to log activity, but not modify it."
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      },
+      "description": "Only admins should be able to read the full audit trail."
+    },
+    "update": {
+      "user_condition": {
+        "role": "none"
+      },
+      "description": "Audit logs must be immutable. No updates allowed."
+    },
+    "delete": {
+      "user_condition": {
+        "role": "none"
+      },
+      "description": "Audit logs must be immutable. No deletion allowed."
+    }
+  }
+}

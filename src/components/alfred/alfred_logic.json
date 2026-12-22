@@ -1,0 +1,22 @@
+{
+  "engine": "AlfredRuleEngine",
+  "version": "1.0.0",
+  "globals": {
+    "thresholds": {
+      "small_trade_usd": 500,
+      "market_crash_drop_pct": 10
+    }
+  },
+  "rule_sets": [
+    {
+      "name": "MarketSurveillance",
+      "rules": [
+        {
+          "id": "MKT_001_VOLATILITY",
+          "priority": 80,
+          "when": { "fact": "market.price_change_pct_5m", "operator": "greaterThan", "value": 5 }
+        }
+      ]
+    }
+  ]
+}

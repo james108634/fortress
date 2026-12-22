@@ -1,0 +1,54 @@
+{
+  "name": "the-fortress-app",
+  "version": "1.0.0",
+  "description": "The Fortress pre-launch website and read-only Alfred concierge",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "node server.js",
+    "build": "vite build",
+    "db:migrate": "node server/migrate.js",
+    "lint": "ESLINT_USE_FLAT_CONFIG=false npx -y eslint@8 src --no-eslintrc --ignore-pattern \"deploy.jsx\" --env browser,es2022 --parser-options '{ecmaVersion:latest,sourceType:module,ecmaFeatures:{jsx:true}}' --rule 'no-undef: error' --ext .js,.jsx",
+    "prebuild": "npm run lint",
+    "deploy": "npm run build && mkdir -p /opt/fortress/dist && rm -rf /opt/fortress/dist/* && cp -r dist/* /opt/fortress/dist/"
+  },
+  "dependencies": {
+    "@lobstrco/signer-extension-api": "^3.0.0",
+    "@radix-ui/react-toast": "^1.2.15",
+    "@stellar/stellar-sdk": "^17.4.0",
+    "@tanstack/react-query": "^5.62.11",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "nano": "^11.0.5",
+    "nodemailer": "^10.6.3",
+    "pg": "^8.23.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^7.1.1",
+    "recharts": "^3.8.1",
+    "sonner": "^2.0.7",
+    "tailwind-merge": "^3.6.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.11",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.5.0",
+    "cssnano": "^7.1.9",
+    "lucide-react": "^1.16.0",
+    "postcss": "^8.5.3",
+    "postcss-import": "^16.1.1",
+    "tailwindcss": "^3.4.17",
+    "tailwindcss-animate": "^1.0.7",
+    "vite": "^6.4.6"
+  },
+  "overrides": {
+    "qs": "6.16.2"
+  }
+}

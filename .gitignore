@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-*/
+.env
+.env.*
+*.bak*
+*.log
+*.zip
+*.tmp
+stellar-fla-account.json
+fortress/
+vite-project/

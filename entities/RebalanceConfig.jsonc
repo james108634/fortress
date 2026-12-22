@@ -1,0 +1,122 @@
+{
+  "name": "RebalanceConfig",
+  "type": "object",
+  "description": "Configuration for automated portfolio weight management on Stellar Mainnet (September 2015).",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Internal ID",
+      "description": "Unique identifier for this rebalance profile."
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "title": "User Email"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "User ID"
+    },
+    "allocations": {
+      "type": "array",
+      "title": "Portfolio Allocations",
+      "description": "Array of target weights for the portfolio.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "asset_code": { "type": "string" },
+          "asset_issuer": { "type": "string", "description": "Blank for XLM; official issuer for CVT/USDC." },
+          "target_pct": { "type": "number", "minimum": 0, "maximum": 100 }
+        },
+        "required": ["asset_code", "target_pct"]
+      }
+    },
+    "drift_threshold": {
+      "type": "number",
+      "title": "Drift Threshold (%)",
+      "default": 5,
+      "description": "The percentage deviation allowed before a rebalance is triggered (e.g., 5.0 for 5%)."
+    },
+    "auto_rebalance": {
+      "type": "boolean",
+      "title": "Auto-Rebalance Enabled",
+      "default": false,
+      "description": "If true, the system will execute trades automatically when drift is detected."
+    },
+    "rebalance_frequency": {
+      "type": "string",
+      "title": "Check Frequency",
+      "enum": ["daily", "weekly", "monthly"],
+      "default": "weekly"
+    },
+    "last_executed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Executed At"
+    },
+    "last_rebalance_tx_hash": {
+      "type": "string",
+      "title": "Last Rebalance TX Hash",
+      "description": "Hash of the last path payment or swap used to rebalance."
+    },
+    "min_trade_size_usdc": {
+      "type": "number",
+      "title": "Min Trade Size (USDC)",
+      "default": 10,
+      "description": "Prevents small, inefficient trades that waste network fees."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+    }
+  },
+  "required": [
+    "user_email",
+    "user_id",
+    "allocations"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "authenticated"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ],
+      "description": "Users may update their own targets and toggle auto-rebalance."
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

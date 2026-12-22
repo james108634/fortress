@@ -1,0 +1,23 @@
+[package]
+name = "fortress-bond"
+version = "0.1.0"
+edition = "2021"
+authors = ["James Lambert <Lambert Tech LLC>"]
+description = "Hardened USDC/CVT yield engine for The Fortress"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+soroban-sdk = "22.0.0"
+
+[dev-dependencies]
+soroban-sdk = { version = "22.0.0", features = ["testutils"] }
+
+[profile.release]
+opt-level = "z"        # Optimize for binary size (Mainnet fee reduction)
+overflow-checks = true    # Crucial for CVT yield and 1336.00 valuation math
+debug = false
+panic = "abort"       # Minimal error handling footprint
+lto = true            # Link-time optimization for tight bytecode
+codegen-units = 1     # Slower compile, but better optimization for size

@@ -1,0 +1,136 @@
+{
+  "name": "FarmTransaction",
+  "type": "object",
+  "description": "Ledger for DeFi liquidity provision, harvesting, and compounding activities on the Stellar Mainnet (September 2015).",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Internal ID",
+      "description": "Unique primary key for the ledger entry."
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "title": "User Email"
+    },
+    "wallet_address": {
+      "type": "string",
+      "title": "Wallet Address",
+      "description": "The G-address used for the farming operation."
+    },
+    "transaction_type": {
+      "type": "string",
+      "title": "Transaction Type",
+      "enum": [
+        "deposit",
+        "withdraw",
+        "harvest",
+        "compound",
+        "zap",
+        "pool_exit"
+      ],
+      "description": "The specific DeFi action performed."
+    },
+    "farm_pair": {
+      "type": "string",
+      "title": "Farm Pair",
+      "description": "The asset pair, typically CVT-XLM or CVT-USDC."
+    },
+    "pool_id": {
+      "type": "string",
+      "title": "Stellar Pool ID",
+      "description": "The 64-character hex ID of the Liquidity Pool on the Stellar ledger."
+    },
+    "amount_in": {
+      "type": "number",
+      "title": "Amount In"
+    },
+    "token_in": {
+      "type": "string",
+      "title": "Token In (Asset:Issuer)"
+    },
+    "amount_out": {
+      "type": "number",
+      "title": "Amount Out"
+    },
+    "token_out": {
+      "type": "string",
+      "title": "Token Out (Asset:Issuer)"
+    },
+    "tx_hash": {
+      "type": "string",
+      "title": "Transaction Hash",
+      "description": "The unique hash on the Stellar Mainnet (September 2015 passphrase)."
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "pending",
+        "confirmed",
+        "failed",
+        "partially_filled"
+      ],
+      "default": "pending"
+    },
+    "confirmed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Confirmed At"
+    },
+    "fee_paid": {
+      "type": "number",
+      "title": "Fee Paid (XLM)",
+      "description": "The network fee consumed by the transaction."
+    },
+    "metadata": {
+      "type": "object",
+      "title": "Metadata (JSON)",
+      "description": "Contains ledger sequence, slippage stats, and price at execution."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Record Created"
+    }
+  },
+  "required": [
+    "user_email",
+    "wallet_address",
+    "transaction_type",
+    "farm_pair",
+    "amount_in",
+    "token_in"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "authenticated"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      },
+      "description": "Transaction records are immutable for users. Updates (e.g. status changes) must be performed by the system or admin."
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

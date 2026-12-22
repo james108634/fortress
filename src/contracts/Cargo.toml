@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+
+# THE FORTRESS - CONTRACT SUITE
+members = [
+    "cvt_token",
+    "amm_pool",
+    "staking",
+    "dca",
+    "bond",
+]
+
+# --- PRODUCTION HARDENING (MAINNET) ---
+# Optimized for the smallest WASM footprint and maximum mathematical safety.
+[profile.release]
+opt-level = "z"          # Aggressive size optimization
+overflow-checks = true   # Required for CVT 1336.00 valuation math
+debug = 0                # No debug symbols in production WASM
+strip = "symbols"        # Remove all unnecessary symbol metadata
+debug-assertions = false # Maximize execution speed
+panic = "abort"          # Smallest binary footprint on failure
+codegen-units = 1        # Better global optimization across the crate
+lto = true               # Link-time optimization for tight bytecode
+
+# --- STAGING / DEBUG (MAINNET PRE-FLIGHT) ---
+# Inherits production safety but enables logging for troubleshooting.
+[profile.release-with-logs]
+inherits = "release"
+debug-assertions = true  # Enables log-based troubleshooting

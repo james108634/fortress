@@ -1,0 +1,138 @@
+{
+  "name": "StakingTransaction",
+  "type": "object",
+  "description": "Ledger for CVT staking operations, rewards, and lock-ups on Stellar Mainnet (September 2015).",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Internal ID",
+      "description": "Unique primary key for the staking record."
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "title": "User Email"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "User ID"
+    },
+    "wallet_address": {
+      "type": "string",
+      "title": "Wallet Address",
+      "description": "The G-address used for the staking transaction."
+    },
+    "transaction_type": {
+      "type": "string",
+      "title": "Transaction Type",
+      "enum": [
+        "stake",
+        "unstake",
+        "claim_reward",
+        "restake",
+        "emergency_withdraw"
+      ]
+    },
+    "amount": {
+      "type": "number",
+      "title": "Amount (CVT)",
+      "description": "The quantity of CVT tokens involved."
+    },
+    "asset_issuer": {
+      "type": "string",
+      "title": "Asset Issuer",
+      "description": "Issuer address for CONVICTION...by James Lambert (CVT)."
+    },
+    "lock_duration_days": {
+      "type": "number",
+      "title": "Lock Duration (days)",
+      "description": "The period for which the CVT is committed to the vault."
+    },
+    "unlock_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Unlock Timestamp",
+      "description": "Calculated time when the stake becomes eligible for withdrawal."
+    },
+    "apy_multiplier": {
+      "type": "number",
+      "title": "APY Multiplier",
+      "description": "The multiplier applied based on the lock duration (e.g., 1.5x)."
+    },
+    "tx_hash": {
+      "type": "string",
+      "title": "Transaction Hash",
+      "description": "The unique hash on the Stellar Mainnet (September 2015 passphrase)."
+    },
+    "contract_id": {
+      "type": "string",
+      "title": "Soroban Contract ID",
+      "description": "The address of the Soroban staking contract, if applicable."
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "pending",
+        "confirmed",
+        "failed",
+        "locked",
+        "unlocked"
+      ],
+      "default": "pending"
+    },
+    "confirmed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Confirmed At"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Record Created"
+    },
+    "metadata": {
+      "type": "object",
+      "title": "Metadata (JSON)",
+      "description": "Stores snapshots of the yield curve, referral bonuses, or early-exit penalties."
+    }
+  },
+  "required": [
+    "user_email",
+    "user_id",
+    "wallet_address",
+    "transaction_type",
+    "amount"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "authenticated"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      },
+      "description": "Users cannot alter staking history. Only the system/admin can confirm or update status."
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
