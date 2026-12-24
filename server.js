@@ -775,6 +775,34 @@ app.post("/api/login", authLimiter, requireSameOrigin, async (req, res, next) =>
   }
 });
 
+
+app.post("/api/founder-access", authLimiter, requireSameOrigin, async (req, res, next) => {
+  try {
+    const expected = process.env.FOUNDER_ACCESS_KEY || "";
+    const provided = typeof req.body?.key === "string" ? req.body.key.trim() : "";
+    if (!expected || !provided) {
+      return res.status(401).json({ error: "Access denied." });
+    }
+    const a = Buffer.from(provided);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      return res.status(401).json({ error: "Access denied." });
+    }
+    const result = await pool.query(
+      "SELECT id, username, email, email_verified_at FROM users WHERE email = $1",
+      [founderEmail]
+    );
+    const row = result.rows[0];
+    if (!row) {
+      return res.status(404).json({ error: "Founder account not found." });
+    }
+    await createSession(row.id, res);
+    return res.json({ success: true, user: publicUser(row) });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 app.get("/api/me", loadUser, (req, res) => {
   res.set("Cache-Control", "no-store").json({ user: req.user });
 });

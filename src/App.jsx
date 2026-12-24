@@ -16,6 +16,7 @@ import Dashboard from './pages/Dashboard';
 import DeploymentStatus from './pages/DeploymentStatus';
 import Documents from './pages/Documents';
 import Exchange from './pages/Exchange';
+import FounderGate from './pages/FounderGate';
 import FarmAnalytics from './pages/FarmAnalytics';
 import FoundersDecree from './pages/FoundersDecree';
 import Governance from './pages/Governance';
@@ -75,6 +76,7 @@ function FortressRoutes() {
         <Route path="/beartrap" element={<Dashboard />} />
         <Route path="/vault" element={<Dashboard />} />
         <Route path="/exchange" element={<Exchange />} />
+        <Route path="/founder-gate" element={<FounderGate />} />
         <Route path="/trade" element={<Navigate to="/exchange" replace />} />
 
         <Route path="/activity" element={<Activity />} />
